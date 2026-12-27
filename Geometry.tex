@@ -1,0 +1,1639 @@
+\documentclass{article}
+% Save as article.tex and run LaTeX twice. No external figures or .bib file.
+\usepackage[a4paper,textwidth=152mm,textheight=243mm,centering,headheight=13pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{ink}{rgb}{0.07,0.23,0.36}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdfauthor={},pdftitle={Odd Convex Tilings of Parallelograms and Centroid Reconstruction}]{hyperref}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.3em}
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{mainresult}{Theorem}
+\renewcommand{\themainresult}{\Alph{mainresult}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{checkresult}[lemma]{Finite verification}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ang}{\mathcal A}
+\newcommand{\alg}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\filecode}{\texttt{Parallelogram\_Verifier.py}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\step}[1]{\textbf{#1}}
+\title{\textbf{Odd Convex Tilings of Parallelograms and Centroid Reconstruction}}
+\author{Zixuan Ye \and  GPT-6.3 Astra}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An odd number of congruent compact convex sets can tile a parallelogram
+only if every tile is a parallelogram with the same two side directions
+as the frame. Reflections and partial edge contacts are allowed.
+For rectangular frames the proof is entirely analytic and settles
+the square conjecture of H.~Rao, Ren and Wang. We balance directed
+lengths after factoring out odd-order rotations. For the remaining
+frames, a ratio of signed areas gives a cyclotomic
+obstruction for quadrilaterals. For pentagons, angle variations give
+edge labels that reduce a finite, exact search to two cyclic angle
+lists, both impossible.
+
+We also consider the inverse problem in which only the unlabelled area
+centroids are given. For an odd number of tiles greater than one,
+noncollinear data have finitely many effectively enumerable realizations.
+We prove uniqueness under a rational independence condition on a Gram
+matrix and, by a second exact enumeration, for all noncollinear data
+with at most $23$ tiles. Uniqueness for arbitrary odd cardinality
+remains a conjecture. Collinear data admit infinitely many frames.
+\end{abstract}
+
+\tableofcontents
+
+\bigskip
+\noindent\textit{Computational material.}
+Both verifications use
+\filecode. The last section gives the commands and the correspondence
+between the algorithms and the code. The analytic part of the rigidity
+proof, including the entire quadrilateral case, needs no computer assistance.
+
+\clearpage
+\pagestyle{myheadings}
+\markright{\small Odd convex tilings of parallelograms and centroid reconstruction}
+
+\section{Introduction}\label{sec:intro}
+
+A \emph{frame} is a nondegenerate closed parallelogram in the Euclidean
+plane. A \emph{tiling} of a frame $F$ is a finite family of congruent
+compact convex sets with pairwise disjoint interiors and union $F$.
+Congruence allows all Euclidean isometries. In particular, we permit
+reflections, and a vertex of one tile may lie in the relative interior
+of a side of another. We call a tiling \emph{aligned} if each tile is a
+parallelogram and its two unoriented side directions are those of $F$.
+
+\begin{mainresult}[Rigidity]\label{thm:A}
+Every tiling of a frame by an odd number of tiles is aligned.
+\end{mainresult}
+
+We regard the seams as part of both incident tiles. If a dissection
+assigns boundary points separately, the same conclusion concerns
+the closures of its pieces. Indeed, taking closures preserves
+congruence and the interiors of full-dimensional convex sets.
+For the latter assertion, a point interior to the closure lies
+strictly inside a triangle with vertices in the closure, and small
+perturbations move those vertices into the original set.
+
+The parity assumption is sharp. A diagonal gives two congruent
+triangles, and division into $m$ equal strips followed by a diagonal in
+each strip gives $2m$ congruent triangles. The conclusion also permits
+considerable freedom. For instance, one may interchange the long and
+short sides of individual parallelograms whenever they still fit.
+Figure~\ref{fig:five} below illustrates this freedom in rectangular
+coordinates.
+
+\paragraph{Background.}
+Maltby~\cite{Maltby} treated three congruent pieces of a rectangle.
+Yuan, Zhang and Ding~\cite{YZD} extended the three-piece result to parallelograms.
+Yuan, Zamfirescu and Zamfirescu~\cite{YZZ} proved the convex five-piece
+case of a conjecture of Danzer for the square and asked about odd
+primes. H.~Rao, Ren and Wang~\cite[Conjecture~1]{RRW} proposed that
+every convex polygon tiling a square in an odd number of congruent
+copies must be a rectangle. Their Theorems~1.1 and~1.2 exclude polygons
+with at least six sides in a rectangle and odd tilings of a square by
+proper right trapezoids, respectively. They also report a separate
+computer-assisted exclusion of pentagons in a rectangle
+\cite[Introduction]{RRW}. Maldonado and
+Rold\'an-Pensado~\cite{MR} gave computer-assisted proofs for seven and
+nine pieces of the square and for five and seven pieces of a rectangle.
+Theorem~\ref{thm:A} implies the square conjecture for all odd numbers.
+All our results assume convexity.
+
+Monsky's theorem~\cite{Monsky} on equal-area triangles applies to
+any frame by an affine change of variables. Congruence creates a
+different problem. A linear map taking an oblique frame to a rectangle
+may change the lengths of two congruent segments by different factors.
+Once we have identified both tile directions, we can choose such a
+map that preserves congruence within the tiling.
+
+\paragraph{What remains of the tiling in its centroids?}
+For a tile $T$ let $c(T)=\area(T)^{-1}\int_T x\,dx$.
+All tiles have positive area, as will also follow in
+Section~\ref{sec:balance}. The centroid of a full-dimensional compact
+convex set lies in its interior, since every supporting linear
+functional has average strictly below its maximum. Hence the
+centroids are distinct. A \emph{realization} of a point set $C$ is
+a frame together with a tiling whose centroid set equals $C$.
+Equality of realizations means equality as families of closed subsets
+of the given plane, with no ordering of the tiles. All reconstruction
+statements concern data known to admit a realization. Effectivity for
+real coordinates uses exact arithmetic and comparisons, including
+positive square roots.
+
+\begin{mainresult}[Reconstruction]\label{thm:B}
+Let $C$ be the set of centroids of a tiling by an odd number $N>1$
+of tiles.
+\begin{enumerate}
+\item If the frame is specified, the tiling is unique. If the frame is
+unknown, the set of realizations is finite precisely when $C$ is
+noncollinear. In that case all realizations can be listed effectively.
+\item Suppose $O,P,Q\in C$ are noncollinear. Put $u=P-O$ and $v=Q-O$.
+If the three numbers
+\[
+                 |u|^2,\quad \langle u,v\rangle,\quad |v|^2
+\]
+are linearly independent over $\Q$, then $C$ has a unique realization.
+\item If $C$ is noncollinear and $3\le N\le23$, then $C$ has a unique
+realization.
+\end{enumerate}
+\end{mainresult}
+
+\begin{conjecture}\label{conj}
+For every odd $N>1$, a noncollinear set of $N$ points has at most
+one realization.
+\end{conjecture}
+
+\paragraph{Structure of the proof.}
+A seam contributes oppositely directed lengths to the two incident
+tiles. To exploit the odd number of copies even when the tiles rotate
+and reflect, we identify directions that differ by a rotation of odd
+order. In Section~\ref{sec:balance} a parity argument recovers length
+balance on each tile. In Section~\ref{sec:cross} two crossing paths
+convert this coarser balance into exact parallelism whenever the frame
+directions remain distinct. The remaining frame angles are rational
+multiples of $\pi$ with odd denominator.
+
+The two possible tile shapes then call for different arguments.
+For quadrilaterals we integrate signed lengths to a height, in the
+spirit of height functions in tiling theory~\cite{Thurston}.
+A quotient of two alternating area sums loses all dependence on the
+tile lengths. It can therefore be conjugated in a cyclotomic field,
+even when the lengths are transcendental
+(Section~\ref{sec:quad}). For pentagons, infinitesimal solutions of the
+vertex equations give exact extra labels on edges. The crossing argument
+restricts their support. We adapt the angle search of
+M.~Rao~\cite[Lemma~4 and Algorithm~1]{Rao} to include the four corners
+of a finite frame (Sections~\ref{sec:pent} and~\ref{sec:search}).
+We derive and check the required list directly.
+
+Sections~\ref{sec:recover} and~\ref{sec:finite} use the rigidity theorem
+to turn reconstruction into a problem about grids and a Euclidean
+metric. An affine comparison first removes the continuous choice of
+frame. For two templates that each use both orientations of a nonsquare
+rectangle, a single equation in the cosine of the frame angle then
+detects which comparisons can respect congruence.
+
+\section{Directed length balance}\label{sec:balance}
+
+\subsection{The subdivision and its angles}
+
+Fix a tiling with $N$ odd. We may assume $N>1$ in the proof of
+Theorem~\ref{thm:A}. Some tile has interior, since a convex set with
+empty interior in the plane is contained in a line. Congruence gives
+interior for every tile. Two distinct tiles admit a separating line,
+so their intersection is contained in that line. Every point of a
+tile boundary in the interior of $F$ belongs to another tile, by
+taking a sequence outside the first tile and using closedness and
+finiteness. The remaining boundary points lie on the lines of the
+frame. Thus the boundary of each tile lies in a finite union of lines.
+Each nonempty intersection of the tile with one of these lines is a point or
+a closed segment. The convex hull of their finitely many endpoints
+contains the boundary and equals the tile.
+
+Call the maximal straight sides of a tile its \emph{edges}, and call
+its actual polygon corners \emph{true angles}. Denote the common number
+of edges by $s$. Subdivide the edges and frame sides at all tile
+vertices and frame corners. A proper crossing of two edge interiors
+would make the tile interiors overlap. The resulting segments thus form
+a planar subdivision of the closed disk $F$. Each internal segment
+has two incident tiles. The graph of adjacencies along segments is
+connected, as is seen by joining interior points by a polygonal path
+avoiding vertices and transverse to the finitely many edges.
+
+Every interior vertex has at most one flat angle, since at least
+one true angle is present. At a noncorner boundary vertex all incident
+tile angles are true. Let $I$ count interior vertices without a flat
+angle. Let $J$ count interior vertices with a flat angle together with
+noncorner boundary vertices. The sums of true angles there are $2\pi$
+and $\pi$, respectively. Counting first the measures and then the
+occurrences of true angles gives
+\[
+ (s-2)N=2I+J+2,\qquad sN\ge 3I+2J+4.
+\]
+In particular $(6-s)N\ge J+2$, so $3\le s\le5$. This is the
+angle count underlying the familiar six-side obstruction
+\cite[Section~2]{RRW}.
+
+\subsection{Labels and odd torsion}
+
+Use additive notation for directions in $\R/2\pi\Z$. Let $O_{\rm odd}$
+be the subgroup of elements of finite odd order and set
+\[
+ \ang=(\R/2\pi\Z)/O_{\rm odd},\qquad \tau=[\pi]\in\ang.
+\]
+Here $\tau$ has order two. Choose one of the tiles as the prototype
+$T$ and fix isometries taking $T$ to the individual tiles, including
+the identity for $T$. Write their action on directed angles as
+$\theta\mapsto a_j+\eps_j\theta$, where $\eps_j$ is the determinant
+of the linear part.
+
+We allow an auxiliary value $t\in\R^r$ on each unoriented segment,
+where $r=0$ is allowed. We require it to be constant along a whole
+tile edge and along a whole frame side, with equal values on opposite
+frame sides. The two tiles at an internal segment use the same value.
+For some vectors $b_j$, corresponding edges of $T$ and tile $j$
+must have values related by $t\mapsto b_j+\eps_j t$.
+The \emph{directed label} of a segment is $([\theta],t)$.
+We use $\tau$ also for $(\tau,0)$, so that reversal adds $\tau$.
+The \emph{class} of the segment is its label modulo $\langle\tau\rangle$.
+These definitions apply to whole edges and sides by constancy.
+
+The class group has no nonzero element of odd finite order.
+Indeed, if an odd multiple of $x$ vanishes modulo $\langle\tau\rangle$,
+the same multiple of $2x$ vanishes in $\ang\times\R^r$. This last group
+has no odd torsion. Its only elements killed by $2$ are $0$ and $\tau$,
+as follows by lifting to the circle and removing the odd part of the
+order. In particular two directions, with equal auxiliary values, have
+the same class exactly when their difference divided by $\pi$ is
+rational with odd reduced denominator.
+
+\paragraph{A fact about roots of unity.}
+We recall the short argument for the cyclotomic fact used here and
+in Section~\ref{sec:quad}. If $\zeta$ is a primitive $m$-th root,
+then $\zeta\mapsto\zeta^s$ induces an automorphism of $\Q(\zeta)$
+whenever $\gcd(s,m)=1$. Indeed let $p\nmid m$ be prime and suppose
+that $\zeta$ and $\zeta^p$ have different monic minimal polynomials
+$f,g$. These lie in $\Z[X]$ by Gauss's lemma, and $fg$ divides
+$X^m-1$. But $f(X)$ divides $g(X^p)$, so modulo $p$ the reduction of
+$f$ divides that of $g^p$. This contradicts squarefreeness of
+$X^m-1$ modulo $p$. Thus the map for $s=p$ exists and is onto
+since $\zeta$ is a power of $\zeta^p$. Factoring a positive
+representative of $s$ proves the claim. In particular for $m=2^b$,
+$b\ge1$, the minimal polynomial is
+$\Phi_{2^b}(X)=X^{2^{b-1}}+1$, whose roots are exactly the primitive
+$2^b$-th roots.
+
+\begin{lemma}[Balance]\label{lem:balance}
+For every such choice of auxiliary values, traverse a tile
+counterclockwise. For each directed label $x$, the total length with
+label $x$ equals that with label $x+\tau$.
+\end{lemma}
+
+\begin{proof}
+Work in the finitely generated subgroup $G$ of $\ang\times\R^r$
+generated by all the labels, $\tau$, and the shifts
+$d_j=([a_j],b_j)$. Its torsion subgroup is cyclic of order $2^b$
+for some $b\ge1$. In fact its torsion elements have zero real
+coordinates and may be represented by angles of $2$-power order.
+Finitely many such angles lie in one cyclic $2$-group.
+
+In the complex group algebra write $e_x e_y=e_{x+y}$ and impose the
+relation $e_\tau=-1$. The remaining vector space has a basis given by
+one representative of each class, since the imposed relations identify
+each pair of basis elements with opposite signs. Let $*$ be the
+linear involution $e_x\mapsto e_{-x}$. In this quotient put
+\[
+ L=\sum_{e\ \mathrm{edge\ of}\ T}|e|\,e_{x(e)},\qquad
+ P=\sum_{\eps_j=1}e_{d_j},\qquad M=\sum_{\eps_j=-1}e_{d_j}.
+\]
+Internal segments cancel on summing the counterclockwise boundaries,
+as do opposite sides of $F$. A reflection reverses the traversal, so
+this sum and its image under $*$ give
+\[
+                  PL-ML^*=0,\qquad (PP^*-MM^*)L=0 .
+\]
+
+By the structure theorem for finitely generated abelian groups we may
+write $G\simeq \Z^m\oplus\Z/2^b\Z$. Evaluating the generator of the
+cyclic factor at each primitive $2^b$-th root $\zeta$ gives a product
+of Laurent polynomial rings over $\C$. These evaluations are jointly
+injective in the quotient, since the relation for the generator is
+$X^{2^{b-1}}+1=0$ and its roots are distinct.
+
+In every factor $PP^*-MM^*$ is nonzero. Set all free variables equal
+to $1$. The resulting coefficient belongs to $\Z[\zeta]$, where
+reduction to $\mathbb F_2$ sending $\zeta$ to $1$ is valid because
+$\Phi_{2^b}(1)=2$. Its image is
+$n_+^2-n_-^2\equiv N\equiv1\pmod2$, where $n_\pm$ count the two
+kinds of isometries. Each Laurent polynomial ring is a domain, so
+$L=0$. The basis description proves balance on $T$, and the isometries
+transport it to all copies.
+\end{proof}
+
+In particular each class on a tile occurs on at least two edges.
+There are at most two classes. A triangle could have just one, and
+balance would make one length the sum of the other two. Henceforth
+$s=4$ or $5$.
+
+\section{Two classes and crossing paths}\label{sec:cross}
+
+\subsection{An integration rule for angles}
+
+We will use elementary integration on a graph subdividing a disk.
+If increments on directed edges change sign on reversal and sum to
+zero around each bounded face, they are differences of vertex values.
+Indeed, an oriented simple cycle is the sum of the boundaries of the
+faces it encloses, and an arbitrary closed walk splits into such
+cycles and backtracks. The same argument works on the sphere by
+choosing a point in a face as the point at infinity.
+
+\begin{lemma}[Edge potentials]\label{lem:pot}
+Give each true angle of the prototype a real number $\psi$ and
+transport these numbers to the corresponding angles of its copies.
+Give every flat angle zero. Suppose that the sum is zero on a tile
+and at every vertex other than the four corners of $F$, and that the
+sums at the corners, in order, are $c,-c,c,-c$. Then there is an
+auxiliary value $t$ as above such that, on traversing a tile
+counterclockwise,
+\[
+                        t_{\rm out}-t_{\rm in}=\psi
+\]
+at every angle.
+\end{lemma}
+
+\begin{proof}
+Include the outside as one more disk on the sphere. At each vertex
+on the boundary give its exterior face angle the negative of the
+sum there. The exterior face now has total zero. Within every face
+connect the midpoints of consecutive segments by arcs cutting off
+its corners, oriented in the positive boundary order of that face
+(the face lies to the left). Record the angle value on the corresponding
+arc. The graph is connected since adjacent tile circuits share a
+midpoint and the exterior circuit meets the boundary tiles.
+Its faces surround the old faces and the old vertices.
+Around the former the sum is zero by the face
+condition. Around the latter the arcs are all read in reverse and the
+sum is again zero. Integrate on this graph. The resulting midpoint
+values agree along a whole tile edge because a flat angle has zero
+increment. The exterior face gives constancy on each frame side and
+equality on opposite sides. Finally, in corresponding boundary orders
+the increments are identical for a direct isometry and negated for a
+reflection. The values therefore transform by $t\mapsto b_j+\eps_j t$.
+\end{proof}
+
+\subsection{When the two frame directions are distinguished}
+
+\begin{proposition}\label{prop:cross}
+If any admissible labelling distinguishes the two classes of frame
+sides, the tiling is aligned.
+\end{proposition}
+
+\begin{proof}
+Fix such a labelling and let $\delta\ne0$ be the difference of the
+two frame classes. Choose one of the classes and one of its two
+directed labels. For each tile, regard boundary segments carrying
+this label in counterclockwise order as exits and those with the
+reverse label as entrances. An internal exit is an entrance to
+the adjacent tile. With segment length as flow,
+Lemma~\ref{lem:balance} gives conservation. One frame side supplies
+all the incoming flow and the opposite side receives all outgoing
+flow in this class. There must be a directed path of tiles between
+these sides. Otherwise summing conservation over all tiles reachable
+from the supply would leave positive net inflow. Choose a path with
+no repeated tile.
+
+Join the midpoints of the entrance and exit segments by a chord in each
+tile of this path. The two segments are on distinct edges, so the open
+chord is interior to the tile. We get a simple arc meeting the frame
+boundary just at its ends. Do the same for the other class. The ends
+of the two arcs alternate on the boundary, so the arcs meet by the
+Jordan curve theorem. They cannot meet on a seam because then one
+segment would have both classes. At an intersection in a tile the two
+chords have distinct endpoints and cannot be collinear, since a line
+meeting the interior of a convex polygon cuts out a unique chord
+with endpoints on its boundary. Their four endpoints alternate.
+Consequently the classes on this tile alternate at least four times.
+Every copy has precisely two classes, differing by $\pm\delta$, and
+exactly four changes, since the number of changes is even and $s\le5$.
+
+At an angle let $b$ be $1$ if the class changes and $0$ otherwise.
+Write $r$ for the exterior turn in units of $\pi/2$, with $r=0$
+at a flat angle. Both quantities sum to $4$ on each tile. For a vertex
+with $k$ true angles compare the two totals there.
+\begin{itemize}
+\item At an interior vertex without a flat angle, $\sum r=2k-4$.
+If $k\ge4$, then $\sum b\le k\le2k-4$. For $k=3$, three changes
+would close a walk of three steps $\pm\delta$ in the class group.
+This would force $\delta=0$ or $3\delta=0$, both impossible.
+Thus $\sum b\le2$.
+\item At an interior vertex with a flat angle or a noncorner boundary
+vertex, $k\ge2$ and $\sum b\le k\le2k-2=\sum r$.
+\item At the four frame corners together let $K$ be the number of
+true angles. Then $\sum b\le K\le 2K-4=\sum r$ since $K\ge4$.
+\end{itemize}
+The totals over the tiling agree. Thus all these inequalities are
+equalities. At each frame corner there is a single tile and it
+changes class. As consecutive corner angles are supplementary,
+the four sums of $b-r$ alternate in sign with the same magnitude.
+The function $b-r$ is preserved at corresponding angles, including
+under reflection. Lemma~\ref{lem:pot} supplies an additional value $t$.
+
+Apply Lemma~\ref{lem:balance} with this extra value. Every tile edge
+has another with the same $t$ and reverse directed label. The total
+turn $R$ from one to the other in counterclockwise order, in units
+of $\pi/2$, belongs to $(0,4)$. Telescoping $t$ gives $R=\sum b\in\Z$
+along that portion of the boundary. Reversal in $\ang$ means that
+$(R-2)\pi/2$ has odd order in the circle. Its order divides $4$,
+so $R=2$. Thus every edge has a genuinely parallel opposite edge.
+
+For clarity, this last property alone forces alignment. If an edge
+direction differs from both frame directions, choose an edge in this
+direction whose supporting line is highest for a fixed normal. An
+open subsegment away from all vertices has a tile above it. The
+parallel opposite edge of that tile is strictly higher, a contradiction.
+A convex polygon with just the two frame directions is a parallelogram.
+\end{proof}
+
+\begin{corollary}\label{cor:rectangle}
+If a frame angle divided by $\pi$ is irrational or has even reduced
+denominator, every odd tiling is aligned. In particular an odd tiling
+of a rectangle consists of rectangles parallel to its sides.
+\end{corollary}
+
+\begin{proof}
+The direction label alone distinguishes the two frame classes.
+Apply Proposition~\ref{prop:cross}.
+\end{proof}
+
+This already proves \cite[Conjecture~1]{RRW} without a computer.
+In a counterexample to Theorem~\ref{thm:A}, every admissible labelling
+must give just one frame class.
+
+\subsection{A second use of oddness}
+
+For two scalar functions $U,V$ on an oriented polygonal circuit
+define the alternating sum
+\begin{equation}\label{eq:B}
+ B(U,V)=\sum_i(U_i V_{i+1}-U_{i+1}V_i)
+       =\sum_{i<j}(\Delta U_i\Delta V_j-\Delta U_j\Delta V_i).
+\end{equation}
+Here $\Delta U_i=U_{i+1}-U_i$, and the same convention applies to $V$.
+The second expression follows by substituting partial sums in the
+first. The first expression adds over faces when $U,V$ are globally
+defined on the vertices, since internal segments cancel. Proportional
+subdivision of the two increments changes neither expression. For
+real functions this is twice the signed area in the $(U,V)$ plane,
+even for a polygonal walk with repetitions.
+
+\begin{lemma}\label{lem:two}
+Suppose the frame has one class and each tile has two for a given
+labelling. On each tile the two classes form two consecutive blocks
+in cyclic order.
+\end{lemma}
+
+\begin{proof}
+Choose one positive directed label in each class $D$ occurring in the
+tiling and introduce one real coordinate axis for that class. Assign
+a segment in class $D$ the increment equal to its length times
+the corresponding basis vector with the chosen sign. These increments
+close on every tile by Lemma~\ref{lem:balance}. They integrate to a
+single vector-valued function on the vertices. The frame maps to a
+line, so the sum of $B$ over the tiles for any two coordinates is zero.
+
+If the cyclic order has four changes on one tile, it has four on
+all tiles. One class occurs on exactly two edges and these edges
+are separated. In the other class at least one of its two blocks
+is a single edge. After combining successive moves on the same
+axis, the walk on each tile therefore consists of four nonzero,
+alternately axial moves with opposite moves cancelling. It bounds
+a nondegenerate rectangle in its own pair of coordinates.
+The absolute value of $B$ is the same for all these rectangles.
+Indeed the transformations of labels give bijections of classes
+preserving reversal, and hence only permute axes and change signs
+on a copy, possibly reversing the traversal. Each tile contributes
+to just one unordered coordinate pair. For every pair the two signs
+must occur equally often, so the total number of tiles would be even.
+The only remaining number of changes is two.
+\end{proof}
+
+\section{Quadrilaterals and a cyclotomic area inequality}\label{sec:quad}
+
+Assume that a nonaligned tiling by quadrilaterals exists. In this
+section use only the direction label, with no extra coordinates.
+
+\subsection{A height and two area sums}
+
+Suppose first there are two classes on the prototype. Each consists
+of two equal lengths traversed with opposite labels. In complex
+notation the two vectors in one class have the form
+$\ell z,-\ell z\eta$, with $|z|=1$ and $\eta$ an odd-order root of
+unity. If their sum is nonzero, its direction modulo $\pi$ equals
+$\arg z+\pi/2+\arg(\eta)/2$ modulo $\pi$. The last summand is a
+rational multiple of $\pi$ with odd denominator. Hence the line
+of this sum has the original class shifted by a right angle.
+The two sums cannot be nonzero and opposite, since the two classes
+are distinct. Thus both vanish, giving actual parallel opposite
+edges and alignment as at the end of Proposition~\ref{prop:cross}.
+
+It follows that each tile has a single class. Adjacency along
+segments propagates that same class throughout the tiling.
+Rotate coordinates so one edge has direction $1$ on the complex
+unit circle. Every directed unit edge vector is uniquely $\sigma z$
+where $\sigma\in\{1,-1\}$ and $z$ has odd order. Fix an odd $D$
+so that all such $z$ belong to $\mu_D$, the group of $D$-th roots
+of unity. The linear parts of the isometries are
+$Z\mapsto \sigma_j u_j Z$ or $Z\mapsto\sigma_j u_j\overline Z$
+with $u_j\in\mu_D$, by comparing one edge with its image.
+
+Let $Z$ be the complex position at a vertex and $W=\overline Z$.
+On a directed segment of length $\ell$ set $\lambda=\sigma\ell$.
+Reversal negates $\lambda$. By balance $\sum\lambda=0$ on each tile,
+so there is a real vertex height $H$ with
+\begin{equation}\label{eq:lift}
+             (\Delta H,\Delta Z,\Delta W)=\lambda(1,z,z^{-1}).
+\end{equation}
+This holds on whole edges as well. On a counterclockwise polygon $P$
+of the tiling or on $F$ define
+\[
+ \mathcal R(P)=\frac{B_P(H,Z)}{B_P(Z,W)},\qquad
+ B_P(Z,W)=-4\mathrm i\,\area(P).
+\]
+The area identity follows by writing $Z=X+\mathrm iY$ in
+\eqref{eq:B}. In particular the denominators on the tiles are equal
+and nonzero.
+
+If $x,y$ are the unsigned representatives in $\mu_D$ for the two
+successive side directions of the frame, formula~\eqref{eq:lift}
+on its opposite pairs gives
+\begin{equation}\label{eq:frameR}
+ \mathcal R(F)=\frac{y-x}{x/y-y/x}=-\frac{xy}{x+y}.
+\end{equation}
+Here $x\ne y$ and $x\ne-y$. Write $\xi=x/y$ and $q=\ord(\xi)$.
+Thus $q$ is odd and at least $3$. Under each isometry the height
+on corresponding boundary vertices is $\sigma_j H$ up to translation,
+by comparing the increments on whole edges. In a reflected copy
+the two area sums change sign together if we reverse the walk.
+Consequently, with $R=\mathcal R(T)$, additivity gives
+\begin{equation}\label{eq:avg}
+ \mathcal R(F)=\frac1N\left(
+       \sum_{\eps_j=1}u_j R+
+       \sum_{\eps_j=-1}u_j\overline R\right).
+\end{equation}
+Only the true vertices need to correspond under an isometry.
+Different subdivisions along the edges have no effect on $B$.
+
+\subsection{Eliminating the four lengths by interpolation}
+
+Write $a,b,c,d$ for the representatives $z_1,z_2,z_3,z_4$ on the
+prototype, in cyclic order. If there are at most three distinct
+representatives, they are affinely independent as points in the real
+plane, since a line meets the unit circle at most twice. The equations
+$\sum\lambda_i=\sum\lambda_i z_i=0$ then force the sum of the signed
+lengths at each representative to vanish. Every edge has an actual
+parallel opposite, which has already been excluded. Thus $a,b,c,d$
+are pairwise distinct.
+
+\begin{lemma}\label{lem:interpolation}
+We have $ac\ne bd$, $R\in\Q(\mu_D)$, and
+\[
+           R=\frac{abc-abd+acd-bcd}{2(bd-ac)}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $f(X)=\prod_{i=1}^4(X-z_i)$. For $k=0,1,2$,
+\[
+              \sum_i\frac{z_i^k}{f'(z_i)}=0
+\]
+by taking the coefficient of $X^3$ in the Lagrange interpolation
+formula for $X^k$. The three closure equations in \eqref{eq:lift}
+are independent as equations in the four $\lambda_i$, since multiplying
+column $i$ by $z_i$ yields a Vandermonde matrix up to row order.
+Therefore $\lambda_i=\kappa z_i/f'(z_i)$ for a common nonzero
+$\kappa$.
+
+Consider the polynomial
+\[
+ G(X)=\sum_{i=1}^4(-1)^{i-1}\prod_{j\ne i}(X-z_j)
+      =g_2 X^2+g_1 X+g_0 .
+\]
+The cubic terms cancel. Collecting the linear and constant terms gives
+$g_1=2(bd-ac)$ and $g_0=abc-abd+acd-bcd$. The function
+$U=g_2 Z+g_1 H+g_0 W$ on the four vertices has successive increments
+\[
+             \Delta U_i=\lambda_i G(z_i)/z_i
+                        =\kappa(-1)^{i-1}.
+\]
+In particular $U$ has equal values on opposite vertices. For a
+four-vertex walk $B(U,Z)$ is the determinant of the two diagonals
+in these coordinates, as is seen by expanding \eqref{eq:B}.
+It is zero. Hence $g_1 B(H,Z)=g_0 B(Z,W)$. If $g_1=0$, then $g_0=0$
+as well. Since $G(z_i)\ne0$, we would have $g_2\ne0$, making $Z$
+equal at opposite vertices. This is impossible. Dividing gives the
+formula.
+\end{proof}
+
+The gain is that all quantities in \eqref{eq:avg} now lie in the same
+cyclotomic field. No field automorphism has to act on the original
+lengths. For every integer $s$ coprime to $D$, apply the automorphism
+$z\mapsto z^s$ on $\mu_D$. These automorphisms commute with complex
+conjugation. Take absolute values in the transformed average and use
+\eqref{eq:frameR} and Lemma~\ref{lem:interpolation}. Dividing the
+numerator of $R$ by $abcd$ yields $d^{-1}-c^{-1}+b^{-1}-a^{-1}$.
+Thus with $\rho=ac/(bd)\ne1$ we obtain
+\begin{equation}\label{eq:ineq}
+ \boxed{\quad 2|1-\rho^s|\ \le\
+           |1+\xi^s|\,|a^s-b^s+c^s-d^s| .\quad}
+\end{equation}
+This is necessary for \emph{every} unit $s$ modulo $D$. We use only
+the conjugates of an algebraic identity. Conjugated directions need
+not give a tiling.
+
+\subsection{Choosing a conjugate when the frame order is at least five}
+
+For $z=\exp(2\pi\mathrm i t)$ write $\|z\|=\min_{m\in\Z}|t-m|$.
+Fix an invertible class $s_0$ modulo $q$ such that
+$\xi^{s_0}=\exp(\pi\mathrm i(1-1/q))$. Such a class exists since
+$(q-1)/2$ is coprime to $q$. Call any unit $s$ modulo $D$ with
+$s\equiv s_0\pmod q$ a lift. Units map surjectively to the units
+modulo a divisor, by the Chinese remainder theorem.
+
+\begin{lemma}\label{lem:lift}
+If $\eta\in\mu_D$ has order $h$ not dividing $q$, some lift satisfies
+$\|\eta^s\|\ge1/6$. For $q=5$ we may require $\|\eta^s\|\ge4/15$.
+\end{lemma}
+
+\begin{proof}
+Choose a prime $p$ whose exponent in $h$ is larger than in $q$.
+Starting at any lift, take $p$ successive residues with step
+$\operatorname{lcm}(q,h/p)$. This gives $p$ equally spaced values
+of $\eta^s$, since the step has greatest common divisor $h/p$
+with $h$. Among primes dividing $qh$, only $p$ can cause loss of
+coprimality, and then at most one value is lost. If $p^2\mid h$
+there is no loss. Each surviving residue modulo
+$\operatorname{lcm}(q,h)$ extends to a unit modulo $D$.
+An arc containing all $p$ values has length at least $(p-1)/p$
+in turns. With one omitted it still has length at least $(p-2)/p$.
+An arc centered at $1$ therefore requires radius at least $1/6$,
+since $p$ is odd.
+
+When $q=5$, either $p\ge5$ or $p^2\mid h$ already gives radius
+at least $3/10$. If neither choice is available then $h=3$ or $15$.
+For $h=3$ the distance is $1/3$. For $h=15$ the exponents of $\eta^s$
+relative to $\exp(2\pi\mathrm i/15)$ range over the two units modulo
+$15$ in a fixed nonzero class modulo $5$. The only units with least
+absolute representative below $4$ are $\pm1,\pm2$, all distinct
+modulo $5$. This proves the stronger bound.
+\end{proof}
+
+Put $\beta=\pi/(2q)$. For every lift, $|1+\xi^s|=2\sin\beta$, whence
+\eqref{eq:ineq} gives $\sin(\pi\|\rho^s\|)\le2\sin\beta$.
+For $q\ge7$ the right side is less than $1/2$.
+For $q=5$ it is $(\sqrt5-1)/2<\sin(\pi/4)<\sin(4\pi/15)$.
+Applying Lemma~\ref{lem:lift} to $\rho$ proves $\ord(\rho)\mid q$.
+As $\rho^s$ is nontrivial,
+$|1-\rho^s|\ge2\sin(\pi/q)$. Substitution into \eqref{eq:ineq} yields
+\begin{equation}\label{eq:large}
+                 |a^s-b^s+c^s-d^s|\ge4\cos\beta
+                   \qquad\text{for every lift }s .
+\end{equation}
+
+Now $a/c\ne1$. If its order divides $q$, then for every lift
+$|a^s+c^s|\le2\cos(2\beta)<4\cos\beta-2$, since $0<\cos\beta<1$.
+Otherwise take a lift from Lemma~\ref{lem:lift} for $a/c$.
+Then $|a^s+c^s|\le\sqrt3<4\cos(\pi/10)-2\le4\cos\beta-2$.
+The strict numerical comparison follows by squaring
+$\sqrt{10+2\sqrt5}>2+\sqrt3$. Adding the other two terms contradicts
+\eqref{eq:large} in both cases.
+
+\subsection{Averaging at order three}
+
+For $q=3$ the factor $|1+\xi^s|$ is always $1$. Let $r(z)$ denote
+the average of $z^s$ over the units modulo $D$. For $z$ of order $h$,
+\[
+                         r(z)=\mu(h)/\varphi(h),
+\]
+where $\mu$ is the M\"obius function and $\varphi$ is Euler's totient.
+Indeed the units project uniformly to the units modulo $h$. The sum of
+primitive $h$-th roots is $\mu(h)$ by inversion of the sum over all
+$h$-th roots. For a nonidentity root of odd order,
+\[
+                         -1/2\le r(z)\le 1/8 .
+\]
+A positive value requires at least two distinct odd prime factors,
+so $\varphi(h)\ge8$. The minimum occurs only at order $3$, and
+otherwise $r(z)\ge-1/4$ with equality only at order $5$.
+
+Square \eqref{eq:ineq} and average. The left side is
+$8(1-r(\rho))\ge7$. The right side is
+\begin{equation}\label{eq:crossmean}
+ 4+2\big(r(a/c)+r(b/d)-r(a/b)-r(a/d)-r(c/b)-r(c/d)\big).
+\end{equation}
+On the bipartition $\{a,c\},\{b,d\}$ mark the cross pairs with
+quotient of order $3$.
+\begin{itemize}
+\item With two disjoint marked pairs, $\rho$ is a nonidentity cube
+root as it is a product of two cube roots. The left side is then $12$,
+whereas \eqref{eq:crossmean} is at most $17/2$.
+\item With no marked pair the bound is $13/2$. With exactly one it
+is $7$. Equality would require all other three cross quotients to
+have order $5$. Those three pairs form a spanning tree, forcing the
+fourth quotient also to be a fifth root.
+\item Otherwise there are exactly two marks sharing a vertex.
+The other endpoints are distinct, so their quotient has order $3$.
+Thus \eqref{eq:crossmean} is at most
+$4+2(-1/2+1/8+1+1/2)=25/4$.
+\end{itemize}
+This is a contradiction in every case. It completes the proof of
+Theorem~\ref{thm:A} for quadrilaterals.
+
+\section{Angle relations in a pentagonal tiling}\label{sec:pent}
+
+Assume from now until the end of Section~\ref{sec:search} that we have
+a nonaligned tiling by pentagons. We measure interior angles in units
+of $\pi$. Number the five angles of the prototype, treating distinct
+positions separately even if their measures agree. Use the fixed
+isometries to label all occurrences. The vector of measures is
+$\alpha\in(0,1)^5$ with $\one\cdot\alpha=3$, where
+$\one=(1,1,1,1,1)$. At a vertex let $v_i$ be the number of true angles
+with label $i$ and write $v=(v_1,\ldots,v_5)$.
+
+\subsection{Boundary rows and the space of variations}
+
+Form a multiset $\mathcal W$ of nonnegative integer rows with positive
+weights as follows. In the last line $v,v'$ are the count vectors at
+consecutive corners of $F$ and we use all four adjacent pairs.
+\[
+\begin{array}{@{}lcc@{}}
+\toprule
+\text{Location}&w&p_w\\
+\midrule
+\text{Interior, no flat angle}&v&1\\
+\text{Interior with a flat angle, or boundary away from corners}&2v&1/2\\
+\text{Pair of adjacent frame corners}&2(v+v')&1/4\\
+\bottomrule
+\end{array}
+\]
+By supplementarity at consecutive frame corners and the two
+appearances of each corner, we have
+\begin{equation}\label{eq:positive}
+ w\cdot\alpha=2\quad(w\in\mathcal W),\qquad
+ \sum_{w\in\mathcal W}p_w w=N\one .
+\end{equation}
+The latter equality is coordinatewise, because every label occurs
+once per tile. Define
+\[
+ E=\{h\in\R^5:\ \one\cdot h=0,\ w\cdot h=0\ (w\in\mathcal W)\}.
+\]
+We shall use these linear variations without deforming a single tile.
+
+\begin{lemma}[Support of angle variations]\label{lem:supp}
+Each $h\in E$ satisfies $v\cdot h=0$ at each frame corner individually.
+Each nonzero $h\in E$ has exactly two nonzero entries, which are
+opposites. In particular $\dim E\le1$.
+\end{lemma}
+
+\begin{proof}
+At angle $i$ prescribe the increment $h_i$ in Lemma~\ref{lem:pot}.
+The rows of $\mathcal W$ give zero at all noncorner vertices, and
+give alternating sums at the four corners. The resulting edge potential
+must be constant on the entire frame by Proposition~\ref{prop:cross}.
+Its changes at the corners are therefore zero, as asserted.
+
+For $h\ne0$ the potential is nonconstant on each tile, so with this
+additional label there are exactly two classes by
+Lemma~\ref{lem:balance}. Each has a different potential value.
+Lemma~\ref{lem:two} gives two blocks and hence exactly two nonzero
+increments. Their sum is zero. Two independent vectors of this form
+would have different supports, and a generic linear combination would
+be nonzero on their union. This proves the dimension bound.
+\end{proof}
+
+\subsection{A finite family of sections}\label{sec:cells}
+
+We use the positive row identity in \eqref{eq:positive} to avoid a
+priori bounds on the vertex degrees. This is the role played by the
+good-set condition in the angle search for plane tilings
+in~\cite{Rao}. In the present finite problem the boundary rows make
+the identity exact.
+
+Temporarily sort the labels by decreasing angle, breaking ties
+arbitrarily. The cyclic order will be restored later. Start with
+\[
+ P_0=\{z\in\R^5:1\ge z_1\ge z_2\ge z_3\ge z_4\ge z_5\ge0,\
+                        \one\cdot z=3\}.
+\]
+A \emph{cell} is the intersection of $P_0$ with finitely many equations
+$w\cdot z=2$ for rows $w\in\Z_{\ge0}^5$. We keep only cells with some
+point satisfying $z_1<1$ and $z_5>0$. A cell is \emph{terminal for a
+tiling} if it contains the sorted $\alpha$ of that tiling and every
+actual equation in \eqref{eq:positive} holds identically on the
+cell. Terminality refers to the actual rows of a particular tiling.
+It is possible that other rows cut a terminal cell. In the verification
+every visited cell is tested as a possible terminal cell.
+
+For a nonsingleton cell $P$, order its vertices lexicographically
+by $(z_5,z_4,z_3,z_2,z_1)$. Take $u$ to be a positive multiple of
+the least vertex minus the greatest vertex, scaled to a primitive
+integer vector. Put $m_i=\min_{z\in P}z_i$.
+Then
+\begin{equation}\label{eq:u}
+                  \one\cdot u=0,\qquad m_i=0\ \Longrightarrow\ u_i<0 .
+\end{equation}
+Indeed $z_3\ge1/3$ follows from the sum and ordering. If $m_4=0$,
+the only point with $z_4=0$ is $(1,1,1,0,0)$, necessarily the
+lexicographic minimum. If $m_5=0$ the least vertex has last coordinate
+zero. In either case a point with positive last coordinate exists,
+so the greatest vertex has both last coordinates positive.
+
+\begin{lemma}[Coverage]\label{lem:coverage}
+Starting at $P_0$, try every proper section
+$P\cap\{w\cdot z=2\}$ with $w\in\Z_{\ge0}^5$, $w\cdot u\ge0$,
+subject to the retention test above. It suffices to try finitely
+many rows at each cell. Every possible tiling has a terminal cell
+among those visited, at depth at most four.
+\end{lemma}
+
+\begin{proof}
+Suppose the actual $\alpha$ lies in $P$ and $P$ is nonterminal.
+At least one actual row is nonconstant on $P$. Those constant on
+$P$ have $w\cdot u=0$. By \eqref{eq:positive} and \eqref{eq:u} the
+weighted sum of $w\cdot u$ over the remaining actual rows is zero.
+One of them must satisfy $w\cdot u\ge0$, and it gives a proper
+section retaining $\alpha$.
+
+For $m_i>0$ a row whose section meets $P$ satisfies
+$w_i\le\lfloor2/m_i\rfloor$. These indices form an initial interval.
+After they have been chosen, each remaining index has $u_i<0$.
+If $b$ is the dot product with $u$ accumulated so far, one must have
+$b\ge0$ and $w_i\le\lfloor b/(-u_i)\rfloor$ at such an index.
+Also, a prefix with dot product greater than $2$ against every vertex
+of $P$ cannot be extended to a row meeting $P$. This proves finite
+branching. Every proper nonempty section reduces affine dimension,
+and $P_0$ has dimension four. The construction therefore reaches
+a terminal cell.
+\end{proof}
+
+\paragraph{Exact representation of the sections.}
+Represent a rational point by the primitive integer tuple
+$(a_1,\ldots,a_5,D)$ for $a/D$, with $D>0$. Store each cell as the
+sorted set of its vertices. For $P_0$ the vertices have $i$ initial
+ones, $j-i$ copies of $(3-i)/(j-i)$, and zeros thereafter, with
+$0\le i\le3\le j\le5$ and $i<j$, omitting duplicates. Indeed two
+different blocks of strictly intermediate values allow a two-sided
+perturbation preserving the sum. Conversely a single intermediate
+block is fixed by the sum once its active order equalities and the
+coordinates at $0,1$ are specified. The all-integral vertex is
+included in the list.
+
+To section $P$, discard a row if its equation holds identically.
+Keep all vertices on the cutting hyperplane and the intersections
+of the hyperplane with all chords between vertices on strictly opposite
+sides. Every vertex of the section belongs to this list. Its smallest
+containing face of $P$ must have dimension at most one, since a
+hyperplane through a relative interior point of a higher-dimensional
+face leaves a line segment through that point. For a vertex tuple
+$x=(a,D)$ put $f(x)=w\cdot a-2D$. When $f(x)>0>f(y)$ the intersection
+tuple is $f(x)y-f(y)x$ divided by its common divisor.
+
+Keep the candidate points whose sets of tight inequalities among
+the six order and endpoint inequalities of $P_0$ are maximal under
+inclusion. This gives exactly the vertices. All other constraints
+are equations. At a vertex the equations together with the tight
+inequalities as equalities determine a unique point, since any
+nonzero direction preserving them would admit a two-sided perturbation.
+At a nonvertex the minimal face has positive dimension, and a vertex
+of that face has a strictly larger tight set. Finally the retention
+test is equivalent to having some candidate with $z_1<1$ and some
+candidate with $z_5>0$, by taking their average. This argument also
+applies to a supporting cut that leaves a face.
+
+\section{The pentagon verification}\label{sec:search}
+
+\subsection{Tests on a putative terminal cell}
+
+For a terminal cell $P$, all differences of its points lie in $E$.
+By Lemma~\ref{lem:supp}, it must be a point or a segment. Let $a/D$
+be the point obtained by adding all homogeneous vertex tuples and
+dividing out their common divisor. This is a strictly positive
+weighted average of all vertices, so $0<a_i<D$ for all $i$.
+For a segment take $h$ to be the primitive integer direction of its
+two endpoints. For a point first take $h=0$. In either case
+\begin{equation}\label{eq:parameter}
+                     \alpha=a/D+\lambda h,\qquad h\in E .
+\end{equation}
+A nonzero $h$ must have support of size two. For a point we may also
+use any other forced $h\in E$, with $\lambda=0$.
+
+\paragraph{Cyclic order and edge balance.}
+Try every permutation of the five pairs $(a_i,h_i)$ as a cyclic list.
+In this order, edge $i$ leaves angle $i$. Write
+\[
+ e=2^{v_2(D)},\qquad q_i=\sum_{j\le i}(D-a_j),\qquad
+ t_i=\sum_{j\le i}h_j ,
+\]
+where $v_2$ is the exponent of $2$. The accumulated turn is
+$\pi(q_i/D-\lambda t_i)$ and the accumulated potential of
+Lemma~\ref{lem:pot} is $t_i$ up to translation. Thus the class and
+a sign bit for comparing edges in a common class are
+\begin{equation}\label{eq:labels}
+       \big(q_i\bmod e,\ t_i\big),\qquad
+                  \lfloor q_i/e\rfloor\bmod 2 .
+\end{equation}
+To see this, the potentials must first agree, so the unknown term
+in the difference of turns disappears. The resulting multiple of
+$\pi$ has odd reduced denominator precisely if $e\mid q_i-q_j$.
+The corresponding directed labels agree precisely if
+$2e\mid q_i-q_j$, since $D/e$ is odd. Hence at most two classes
+are allowed, each must have both sign bits, and there can be at
+most two changes around the cycle by Lemma~\ref{lem:two}.
+
+\paragraph{Boundary angles.}
+Form the set $L$ of all nonnegative integral sums of $(a_i,h_i)$
+whose first coordinate is at most $D$, including $(0,0)$. This is
+finite since $a_i>0$. Call an angle $i$ usable if
+$(D-a_i,-h_i)\in L$. Every tile angle on the frame must be usable.
+At a noncorner the other true angles complete it to $\pi$ with total
+variation zero. At a frame corner add also the angles of an adjacent
+frame corner and use Lemma~\ref{lem:supp}. In both cases
+\eqref{eq:parameter} gives the claimed integer sum.
+
+An edge meeting a frame side in positive length is wholly on that
+side, since it is collinear with the side and contained in $F$.
+Call it eligible if both endpoint angles are usable. The smaller
+frame angle must equal $\pi k/D$ with $0<k\le D/2$, since the
+variation vanishes at that corner. The one-class condition on the
+frame forces $e\mid k$.
+
+For $x=k$ and $D-k$, require $(x,0)\in L$ and at least one of the
+following possibilities.
+\begin{enumerate}
+\item There is an angle $i$ with $(a_i,h_i)=(x,0)$ and with both
+incident edges eligible.
+\item There are indices $i,j$, possibly equal, each incident to at
+least one eligible edge, with
+$(x-a_i-a_j,-h_i-h_j)\in L$.
+\end{enumerate}
+A corner occupied by one tile gives the first possibility. With two
+or more tiles, the first and last angles in the corner fan give the
+second. The test imposes no further compatibility on intermediate
+angles. It therefore cannot exclude an actual arrangement.
+
+\paragraph{Additional forced variations.}
+For a putative terminal cell, form
+\[
+ \mathcal C(P)=\{w\in\Z_{\ge0}^5:w\cdot z=2\ \text{for every }z\in P\}.
+\]
+Enumerate solutions of $w\cdot a=2D$, then check the equation at all
+vertices of $P$. All actual rows belong to $\mathcal C(P)$. If
+\begin{equation}\label{eq:witness}
+ \one\cdot v=0,\qquad w\cdot v\ge0\quad(w\in\mathcal C(P)),
+\end{equation}
+then $v\in E$, since \eqref{eq:positive} forces equality on each
+actual row. We obtain trial vectors by placing $\one$ above three
+rows chosen from $\mathcal C(P)$ and the five unit vectors. For this
+$4\times5$ matrix $M$ take $v_j=(-1)^{j-1}\det M_{\widehat j}$,
+where column $j$ is omitted. Try both signs of each nonzero primitive
+vector so obtained and keep one sign satisfying \eqref{eq:witness}
+if either works. Only the inequalities in \eqref{eq:witness} justify
+using a vector. No premise about finding all such vectors is needed.
+
+A witness with support different from two, or two independent
+forced directions including the segment direction if present, rules
+out terminality by Lemma~\ref{lem:supp}. Otherwise repeat the tests
+over cyclic orders with the forced direction, if any. Multiplying a
+nonzero direction by $-1$ has no effect on the tests.
+
+\subsection{Enumeration and the last two angle lists}
+
+The following pseudocode separates generation of cells from testing
+terminality. In the second pass, $\operatorname{Orders}(P,h)$ means
+the cyclic sequences passing both tests of the preceding subsection.
+For each numerical list record the lexicographically least numerator
+tuple among its cyclic shifts and their reversals. The sign of the
+chosen primitive direction is immaterial.
+
+\begin{center}
+\begin{minipage}{0.97\linewidth}
+\hrule\smallskip
+\textbf{Algorithm 1.}\quad Pentagon angle enumeration
+\begin{small}
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\qquad\=\kill
+$\mathcal S\gets\varnothing$, $\mathrm{stack}\gets [P_0]$,
+$\mathcal L\gets\varnothing$\\
+\step{while} the stack is nonempty \step{do}\\
+\>Pop $P$. If $P\in\mathcal S$, continue. Insert $P$ into $\mathcal S$.\\
+\>If $P$ is a point, continue. Compute $u$ as in \eqref{eq:u}.\\
+\>\step{for} each row $w$ within the bounds of Lemma~\ref{lem:coverage}
+with $w\cdot u\ge0$ \step{do}\\
+\>\>Push the section if it is proper, nonempty and passes the retention test.\\[2pt]
+\step{for} each $P\in\mathcal S$ with at most two vertices \step{do}\\
+\>Set $h$ to the segment direction, or to zero for a point.\\
+\>Skip $P$ if $h\ne0$ has support other than two or
+$\operatorname{Orders}(P,h)$ is empty.\\
+\>\step{for} each nonzero witness $v$ found by the minor test \step{do}\\
+\>\>If $|\supp v|\ne2$ or $v,h$ are independent, reject $P$ and break.\\
+\>\>Set $h\gets v$.\\
+\>If $P$ was retained, record in $\mathcal L$ the vertex count, $D$ and each\\
+\>canonical numerator list from $\operatorname{Orders}(P,h)$.\\
+\step{return} $\mathcal L$
+\end{tabbing}
+\end{small}
+\hrule
+\end{minipage}
+\end{center}
+
+\begin{checkresult}\label{check:pent}
+Algorithm~1 visits $835$ distinct cells, distributed as follows.
+\[
+\begin{array}{@{}lrrrrrrr@{}}
+\toprule
+\text{Number of vertices}&1&2&3&4&5&6&7\\
+\midrule
+\text{Number of cells}&210&408&168&39&3&5&2\\
+\bottomrule
+\end{array}
+\]
+There are $37$ cells left after the initial order tests and before
+the additional witnesses. The final list consists of two point cells,
+with the following cyclic angles in units of $\pi$,
+\begin{equation}\label{eq:finalpent}
+           (1,2,2,2,2)/3,\qquad (2,3,4,5,4)/6 .
+\end{equation}
+\end{checkresult}
+
+\begin{proof}[Verification]
+Run \alg{angles} in \filecode\ as specified in
+Section~\ref{sec:certificate}. The routines \alg{cells} and
+\alg{section} use the exact intersections of Section~\ref{sec:cells}.
+The set $L$ is stored by first coordinate, building the entry at
+$x$ from entries at $x-a_i$. All distinct permutations of the five
+pairs are tested before canonicalizing the output. In particular
+repeated angle measures do not cause labels with different variations
+to be identified. Lemma~\ref{lem:coverage} and the terminal tests
+prove that the reported list contains every possible tiling case.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:A}]
+In the first case of \eqref{eq:finalpent}, up to an overall rotation
+all directed edges have directions in $\{\pm1\}\mu_3$. There is only
+one class. Give each length its sign as in \eqref{eq:lift}. Balance
+and ordinary vector closure force the signed length sum at each of
+the three cube roots to vanish, by their affine independence.
+Each true edge must have a parallel opposite edge. A convex polygon
+has at most one edge in each directed boundary direction, so the
+number of edges would be even.
+
+For the second list use the equivalent cyclic order $(5,4,3,2,4)/6$.
+Set the direction entering its first angle to zero. Successive exit
+directions in degrees are
+\[
+                        30,\quad90,\quad180,\quad300,\quad360 .
+\]
+The last three lie in one class and the first two in the other.
+The directions $180$ and $300$ have the same directed label and
+$360$ has its reverse. Thus the corresponding positive lengths satisfy
+$\ell_5=\ell_3+\ell_4$ by Lemma~\ref{lem:balance}. The horizontal
+component of the sum of the five edge vectors is
+\[
+           \tfrac{\sqrt3}{2}\ell_1-\ell_3+\tfrac12\ell_4+\ell_5
+           =\tfrac{\sqrt3}{2}\ell_1+\tfrac32\ell_4>0,
+\]
+contrary to closure. No pentagon remains. Together with the side
+count, the triangle exclusion, Proposition~\ref{prop:cross} and
+Section~\ref{sec:quad}, this proves the theorem.
+\end{proof}
+
+\section{Recovering an unknown parallelogram}\label{sec:recover}
+
+\subsection{Rectangular coordinates and a known frame}
+
+Choose a corner and the two unit vectors $e_1,e_2$ along the adjoining
+sides of the frame. The map $(x,y)\mapsto o+xe_1+ye_2$ takes a rectangle
+$[0,W]\times[0,H]$ onto the frame. By Theorem~\ref{thm:A} its inverse
+takes the tiles to rectangles of sizes $a\times b$ or $b\times a$,
+for fixed $a\ge b>0$. Conversely, either order of the two lengths
+gives congruent physical parallelograms. In fact the interchange of
+two unit vectors is realized by reflection in their angle bisector.
+Area centroids transform affinely, by change of variables in the
+defining integral. All distances in the next lemma are taken in the
+rectangular coordinates.
+
+\begin{lemma}\label{lem:known}
+The specified frame and centroid set uniquely determine the tiles.
+\end{lemma}
+
+\begin{proof}
+Let $T_2$ be the mean squared distance of the centroids from the
+rectangle center. The area and second moment identities are
+\[
+       ab=\frac{WH}{N},\qquad a^2+b^2=W^2+H^2-12T_2.
+\]
+Indeed a uniform point in a centered rectangle with sides $r,s$
+has mean squared norm $(r^2+s^2)/12$. Conditioning on its tile
+eliminates the mixed term in the squared norm since the displacement
+from the tile center has conditional mean zero. These identities
+determine $a,b$ by taking the nonnegative square roots for $a+b$
+and $a-b$.
+
+Consider the closure of the region still to be covered, ignoring
+zero-area remnants. In any completion this is the union of the
+remaining closed rectangles. Let $t$ be its smallest ordinate and
+$s$ the smallest abscissa reached at ordinate $t$. A remaining
+rectangle must have lower left corner $(s,t)$. For $a>b$ it has
+horizontal length $a$ exactly when $(s+a/2,t+b/2)$ is a remaining
+center. A rectangle with that center and vertical length $a$ would
+extend below $t$. If the point is absent the other orientation is
+forced. For $a=b$ there is only one choice. Removing the forced
+rectangle and its center proves the claim by induction. The same
+procedure tests proposed frames by rejecting any failed containment,
+center, disjointness or coverage check.
+\end{proof}
+
+\subsection{Grids and the collinear exception}
+
+Call a tiling \emph{pure} when all its coordinate rectangles have
+the same ordered side lengths. Otherwise call it \emph{mixed}.
+In a pure tiling every horizontal slice avoiding vertices is divided
+from the left into equal intervals, and every analogous vertical slice
+is divided from the bottom into equal intervals. Slicing through the
+interior of each tile in turn shows that the tiling is a full grid.
+If both grid dimensions are at least two, the centroid hull is a
+parallelogram. On each of its sides the consecutive data points give
+one grid step. Extending each coordinate interval by half a step at
+each end recovers the frame. In particular there is at most one pure
+realization of noncollinear data.
+
+\begin{lemma}\label{lem:line}
+For $N>1$ the centers are collinear precisely for a single row or
+column of equal strips. Such a set has infinitely many realizations.
+\end{lemma}
+
+\begin{proof}
+The mean of the centers is the frame center, by equal areas. If no
+rectangle spans the full width or height, each corner rectangle has
+center in the corresponding open quadrant relative to the frame
+center. A line through the center cannot meet all four open quadrants.
+
+Suppose some rectangle spans the width. Its center lies on the
+vertical midline. If it differs from the frame center, collinearity
+puts all centers on that midline. Every horizontal slice avoiding
+vertices can then meet only one rectangle in positive length,
+as all its occupied intervals have the same midpoint. All rectangles
+span the width and have equal height. The case of a rectangle spanning
+the height is symmetric. In the remaining case every spanning rectangle
+is centered at the frame center. There can be only one, since distinct
+tiles have distinct centers. It misses the four frame corners because
+$N>1$. The four corner rectangles again have centers in the four open
+quadrants, a contradiction.
+
+For the converse the centers of equal strips are equally spaced on
+a line. Keeping their step fixed, take any vector transverse to that
+line as a common full side vector and center the strips at the
+given points. Varying its length already gives infinitely many frames.
+\end{proof}
+
+\subsection{Why the mixed case has bounded integer data}
+
+\begin{lemma}\label{lem:grid}
+In a mixed tiling there is a common length unit in which the two
+tile lengths are relatively prime integers $p>q$ and the frame
+dimensions are integers $W,H$ with
+\begin{equation}\label{eq:grid}
+ WH=Npq,\qquad p\le N,\qquad p\le\min(W,H),\qquad
+                         \max(W,H)\le Nq .
+\end{equation}
+All vertices have integral rectangular coordinates relative to a
+frame corner. Each of $p,q$ divides at least one of $W,H$. Any
+frame dimension divisible by $p$ or $q$ is at least $pq$.
+\end{lemma}
+
+\begin{proof}
+First consider the lengths $a>b$ in the original rectangular
+coordinates. Suppose $a/b$ is irrational. Every horizontal slice
+avoiding vertices gives $W=ia+jb$ for nonnegative integers $i,j$.
+This representation is unique, so both counts are independent of
+the slice, and both are positive because the tiling is mixed.
+Similarly $H=ka+lb$ with positive integers $k,l$. Integrating the
+number $i$ of horizontal intervals of length $a$ over the height
+counts each tile of horizontal length $a$ with weight $b$. The number
+of such tiles would be $iH/b=ik(a/b)+il$, an impossibility.
+
+Rescale to coprime lengths $p>q$. Slicing through the interior of each
+tile shows that the coordinates of its sides measured from the frame
+are sums of integers. This proves the lattice assertion, and the
+area and minimum-size bounds follow immediately.
+
+For completeness we give the divisibility argument, related to
+the box-filling problem of de Bruijn~\cite{deBruijn}. For
+$d\in\{p,q\}$ let $f(t)$ be the indicator of $d\Z$ and assign to
+$[x_1,x_2]\times[y_1,y_2]$ the value
+\[
+              (f(x_2)-f(x_1))(f(y_2)-f(y_1)).
+\]
+It is additive under subdivisions by coordinate lines, by telescoping.
+Refine by all side lines. Every tile has value zero because one side
+has length $d$. The frame anchored at $(0,0)$ therefore has value
+zero, so $d\mid W$ or $d\mid H$.
+
+If $p\mid W$, take a horizontal slice containing an interval of
+length $q$ in its interior partition, possible because the tiling
+is mixed. The number of intervals of length $q$ on it is then a
+positive multiple of $p$. Thus $W\ge pq$. The other three cases
+are identical with the roles of the sides or axes exchanged.
+At least one dimension is therefore at least $pq$ and the other
+at least $p$. Using $WH=Npq$ gives the remaining bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}, parts 1 and 2]
+The known-frame assertion and collinear case follow from
+Lemmas~\ref{lem:known} and~\ref{lem:line}. There are finitely many
+mixed rectangular templates by Lemma~\ref{lem:grid}, since for each
+integer quadruple all tile vertices belong to a finite grid.
+Pure grids require only a factorization $N=mn$ into row and column
+counts. We may represent each pure grid by unit cells, allowing
+independent changes of the two unit lengths.
+
+For noncollinear data, fix any ordered triple of noncollinear observed
+points. Try every ordered noncollinear triple of template centroids
+as its preimage. Each choice determines a unique affine map, so it
+suffices to check equality of the two whole point sets and, in the
+mixed case, equality of the lengths of the images of the coordinate
+unit vectors under the linear part. Indeed, if those image lengths
+are $r,s$, congruence requires $\{pr,qs\}=\{qr,ps\}$ as multisets.
+Since $pr\ne qr$, we obtain $pr=ps$. Conversely $r=s$ suffices by
+the angle-bisector reflection. For a pure grid every invertible affine
+image gives translates of one tile. This enumerates all realizations.
+
+In a mixed realization all differences of centroids are rational
+linear combinations of two equal-length vectors $f_1,f_2$, the
+images of the lattice basis. All their pairwise inner products lie
+in the rational span of $|f_1|^2$ and $\langle f_1,f_2\rangle$.
+The independence assumption therefore leaves only the pure case,
+in which the hull already determines the frame and the grid.
+\end{proof}
+
+\section{Unframed uniqueness through twenty-three tiles}\label{sec:finite}
+
+The preceding enumeration solves the reconstruction problem for fixed
+input data. To prove uniqueness for \emph{every} set of a given size
+we compare templates to one another. We first identify all point sets
+up to affine equivalence, retaining the symmetries of each one. Then
+we impose the Euclidean length restrictions.
+
+\subsection{An affine ambiguity with five points}
+
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1.05mm}
+\begin{picture}(113,41)
+\linethickness{0.48pt}
+\put(4,7){\framebox(12,30){}}
+\put(4,19){\line(1,0){12}}
+\put(4,25){\line(1,0){12}}
+\put(10,7){\line(0,1){12}}
+\put(10,25){\line(0,1){12}}
+\put(0,0){\makebox(20,5){\small $2\times5$}}
+\put(20,22){\vector(1,0){6}}
+\put(31,0){\makebox(12,5){\small $C_1$}}
+\put(70,7){\framebox(18,30){}}
+\put(70,13){\line(1,0){18}}
+\put(70,31){\line(1,0){18}}
+\put(76,13){\line(0,1){18}}
+\put(82,13){\line(0,1){18}}
+\put(69,0){\makebox(20,5){\small $3\times5$}}
+\put(92,22){\vector(1,0){6}}
+\put(100,0){\makebox(13,5){\small $C_2$}}
+\color{ink}
+\multiput(7,13)(6,0){2}{\circle*{1.5}}
+\multiput(7,31)(6,0){2}{\circle*{1.5}}
+\put(10,22){\circle*{1.5}}
+\multiput(34,13)(6,0){2}{\circle*{1.5}}
+\multiput(34,31)(6,0){2}{\circle*{1.5}}
+\put(37,22){\circle*{1.5}}
+\multiput(73,22)(6,0){3}{\circle*{1.5}}
+\multiput(79,10)(0,24){2}{\circle*{1.5}}
+\multiput(100.5,22)(6,0){3}{\circle*{1.5}}
+\multiput(106.5,10)(0,24){2}{\circle*{1.5}}
+\end{picture}
+\caption{Two mixed templates and their centroid sets. The point sets
+are affinely equivalent. A Euclidean realization by congruent tiles
+distinguishes them.}\label{fig:five}
+\end{figure}
+
+Subtract the mean and double all coordinates in Figure~\ref{fig:five}.
+The two sets become
+\[
+ C_1=\{(0,0),(\pm1,\pm3)\},\qquad
+ C_2=\{(0,0),(\pm2,0),(0,\pm4)\},
+\]
+with independent signs in $C_1$. A linear map taking $(2,0)$ to
+$(1,3)$ and $(0,4)$ to $(1,-3)$ identifies the sets. In physical
+coordinates for the first template with unit basis $e_1,e_2$ it
+takes the second coordinate basis to
+$(e_1+3e_2)/2$ and $(e_1-3e_2)/4$. Equality of their squared lengths
+would give $\langle e_1,e_2\rangle=-1$, forbidden in a nondegenerate
+frame. All possible identifications, including those arising from
+symmetries, will be tested below.
+
+\subsection{Enumeration of rectangular templates}
+
+Use $W\le H$ by interchanging axes if needed. For each integer
+quadruple allowed by Lemma~\ref{lem:grid}, enumerate a mixed tiling
+using the column heights of the occupied region. Initially all $W$
+heights are zero. At the least height $y$, choose the leftmost
+column $i$ of that height, numbering columns from zero. The tile
+covering the first unfilled unit cell there must have lower left
+corner $(i,y)$. It cannot extend below $y$ because all lower cells
+are covered, and it cannot extend to the left because the preceding
+column, if any, has larger height. A choice $a\times b$ is possible
+only if the $a$ columns starting at $i$ all have height $y$ and the
+tile fits in the frame. Increase these heights by $b$ and record
+the doubled centered position
+\[
+                           (2i+a-W,\,2y+b-H).
+\]
+Try both choices and retain full coverings using both orientations.
+This procedure is exhaustive by the forced position just proved.
+For pure grids take $p=q=1$, $WH=N$, $2\le W\le H$, with the same
+centering convention. Lemma~\ref{lem:line} accounts for the omitted
+one-dimensional grids.
+
+\subsection{Removing continuous parameters}\label{sec:bases}
+
+For a template let $C_0$ be the doubled centered point set.
+In these same coordinates the four frame corners are
+$(\pm W,\pm H)$. Centering is intrinsic, since the mean of the
+centroids is the frame center. Any two realizations of identical
+data therefore induce a \emph{linear} bijection of the two centered
+templates.
+
+Write $[x,y]=x_1y_2-x_2y_1$. Among all ordered pairs $x,y$ of distinct
+points in $C_0$, keep those maximizing $|[x,y]|$. The maximum is
+positive by noncollinearity. For each retained basis form the list
+\begin{equation}\label{eq:key}
+              \left(\frac{[v,y]}{[x,y]},\frac{[x,v]}{[x,y]}\right)
+                        \quad(v\in C_0),
+\end{equation}
+sorted lexicographically. Encode the list by a positive common
+denominator followed by the integer numerator pairs, after dividing
+all entries and the denominator by their joint greatest common
+divisor. Take the lexicographically least encoding as the key.
+Save \emph{every} ordered basis attaining it.
+
+\begin{lemma}\label{lem:key}
+Two centered templates are linearly equivalent exactly when they
+have the same key. All linear equivalences are obtained by mapping
+one saved basis to another having the same key.
+\end{lemma}
+
+\begin{proof}
+An invertible linear map multiplies every determinant by the same
+nonzero number. It therefore bijects the maximizing pairs, and
+preserves the sorted coordinates \eqref{eq:key} at corresponding
+pairs. Thus it takes each saved basis to a saved basis. Conversely
+equal encodings give identical coordinate sets, so mapping the
+ordered bases to one another carries the whole point set across.
+This applies even to two bases in the same template.
+\end{proof}
+
+For a pair of entries with the same key let their ordered bases be
+$(x,y)$ and $(u,v)$, respectively. The map taking the second to the
+first has matrix
+\[
+              [\,x\ \ y\,][\,u\ \ v\,]^{-1}
+                     =D^{-1}[\,U\ \ V\,],\qquad D=[u,v],
+\]
+where $U=v_2 x-u_2 y$ and $V=u_1 y-v_1 x$. If the second frame
+has dimensions $w,h$, compare the two unordered sets
+\begin{equation}\label{eq:cornercompare}
+            \{\pm wU\pm hV\},\qquad
+            \{(\pm DW,\pm DH)\}.
+\end{equation}
+Signs in each set are independent. Equality means that the two
+frames coincide after transport. If the point data have a common
+physical realization under this identification, the tilings then
+coincide by Lemma~\ref{lem:known}.
+
+If the corner sets differ and both templates are mixed, write
+$\gamma$ for the cosine of the angle between the first physical
+basis vectors. Their equal lengths allow us to normalize the
+Gram matrix to $\left(\begin{smallmatrix}1&\gamma\\
+\gamma&1\end{smallmatrix}\right)$ with $-1<\gamma<1$.
+The second basis must also have equal lengths in this metric.
+Clearing $D^2$ gives
+\begin{equation}\label{eq:metric}
+ t+z\gamma=0,\qquad
+ t=U_1^2+U_2^2-V_1^2-V_2^2,\qquad
+ z=2(U_1U_2-V_1V_2).
+\end{equation}
+When $(t,z)\ne(0,0)$ write $[t:z]_{\rm abs}$ for the ordered pair
+$(|t|,|z|)$ divided by its greatest common divisor. This notation
+includes the possibility $(1,0)$. A nonzero pair with $|t|\ge |z|$
+is incompatible with \eqref{eq:metric}.
+
+\subsection{The finite comparison}
+
+\begin{center}
+\begin{minipage}{0.97\linewidth}
+\hrule\smallskip
+\textbf{Algorithm 2.}\quad Exact comparison for one odd number $N$
+\begin{small}
+\begin{tabbing}
+\qquad\=\qquad\=\qquad\=\qquad\=\kill
+Initialize an empty list for each new key and an empty record of exceptions.\\
+\step{for} $2\le p\le N$, $1\le q<p$, $\gcd(p,q)=1$ \step{do}\\
+\>\step{for} $p\le W\le\lfloor\sqrt{Npq}\rfloor$ dividing $Npq$ \step{do}\\
+\>\>Set $H=Npq/W$. Test the divisibility and size conditions of Lemma~\ref{lem:grid}.\\
+\>\>If they hold, generate the mixed templates by the column recursion.\\
+Also generate the pure grids with $WH=N$ and $2\le W\le H$.\\[2pt]
+\step{for} each generated template \step{do}\\
+\>Find the least key and all minimizing ordered bases as in Section~\ref{sec:bases}.\\
+\>\step{for} each such basis \step{do}\\
+\>\>\step{for} each earlier entry with this key \step{do}\\
+\>\>\>Compare the corner sets in \eqref{eq:cornercompare}. If equal, continue.\\
+\>\>\>Check that both templates are mixed and $(t,z)\ne(0,0)$.\\
+\>\>\>Record $[t:z]_{\rm abs}$ and check that $|t|\ge |z|$.\\
+\>\>Append the current template dimensions and basis to the list for its key.
+\end{tabbing}
+\end{small}
+\hrule
+\end{minipage}
+\end{center}
+
+The loop over earlier entries includes entries of the current template.
+Reversing the direction of a comparison gives the inverse map and
+does not affect existence of a common realization. Thus testing
+each unordered pair once suffices. Comparing an entry to itself would
+give the identity.
+
+\begin{checkresult}\label{check:centers}
+For the odd $N$ from $3$ through $23$, the counts from Algorithm~2
+are given in Table~\ref{tab:centers}. Every unequal-frame comparison
+is between two mixed templates. The last three columns count such
+pairs by the value of $[t:z]_{\rm abs}$. There is no zero pair
+$(t,z)$ and no other reduced pair.
+\end{checkresult}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete centered-template comparison. A template is counted
+once per tiling produced by the specified recursion. The basis column
+counts entries, including all ties.}\label{tab:centers}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$N$ & Templates & Keys & Bases & $(1,1)$ & $(1,0)$ & $(13,3)$\\
+\midrule
+3  & 2      & 1      & 12      &48 &0  &0\\
+5  & 14     & 7      & 40      &64 &32 &0\\
+7  & 44     & 25     & 108     &0  &0  &48\\
+9  & 146    & 72     & 292     &0  &0  &0\\
+11 & 261    & 142    & 568     &0  &0  &0\\
+13 & 606    & 322    & 1\,288  &0  &0  &0\\
+15 & 3\,371 & 1\,281 & 5\,124  &0  &0  &0\\
+17 & 3\,418 & 1\,755 & 7\,020  &0  &0  &0\\
+19 & 8\,368 & 4\,253 & 17\,012 &0  &0  &0\\
+21 & 63\,879& 21\,645& 86\,580 &0  &0  &0\\
+23 & 52\,549& 26\,429& 105\,716&0  &0  &0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Verification]
+Run \alg{centers} as specified in Section~\ref{sec:certificate}.
+All key comparisons use integer determinants and common divisors.
+The program compares the corners before it tests either the two
+orientation types or the restrictions on $t,z$. In particular these
+last checks are assertions about the data, never reasons to discard
+a pair during generation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}, part 3]
+If two distinct realizations existed, the known-frame lemma would
+force their frames to differ. By Lemmas~\ref{lem:grid} and
+\ref{lem:key} and the full grid description, their centered
+identification would occur in Algorithm~2, possibly in the inverse
+direction. Finite verification~\ref{check:centers} leaves $(1,0)$,
+$(1,1)$ or $(13,3)$ in the mixed case. The first makes
+\eqref{eq:metric} inconsistent and the other two require
+$|\gamma|=1$ or $13/3$, respectively. None is possible.
+\end{proof}
+
+For larger $N$, the reduction has a converse of independent use.
+If two entries with a common key have different transported frames
+and both are mixed, a feasible solution of \eqref{eq:metric} with
+$|\gamma|<1$ would give an actual ambiguity. Choose two unit vectors
+with that inner product and apply the corresponding physical map to
+the first template and the transported second template. Both are
+congruent-tile realizations by the equal-length condition. If one
+template is pure, choose the metric to make the mixed basis have
+equal lengths, or any positive definite metric if both are pure.
+Thus Conjecture~\ref{conj} asks for a restriction on exact linear
+identifications of centered grids, with no continuous search over
+angles remaining.
+
+\section{Reproducing the finite verifications}\label{sec:certificate}
+
+The accompanying file \filecode\ requires Python 3.10 or later and
+only its standard library. It constructs every input to the searches
+from the defining equations. In the directory containing the file, run
+\begin{verbatim}
+python3 Parallelogram_Verifier.py
+\end{verbatim}
+The final line should read \texttt{PASS}. The program checks the
+displayed counts and survivors by assertions, so it explicitly refuses
+optimized execution. The following commands run the two parts separately.
+\begin{verbatim}
+python3 Parallelogram_Verifier.py angles
+python3 Parallelogram_Verifier.py centers
+\end{verbatim}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.41\linewidth}p{0.53\linewidth}@{}}
+\toprule
+Functions & Mathematical operation\\
+\midrule
+\alg{root}, \alg{cuts}, \alg{section}, \alg{cells}
+ & Generate all retained sections in Algorithm~1.\\[2pt]
+\alg{constant\_rows}, \alg{witnesses}
+ & Test the implications of \eqref{eq:positive} by \eqref{eq:witness}.\\[2pt]
+\alg{admissible}, \alg{orders}, \alg{angles}
+ & Check \eqref{eq:labels}, boundary sums, and the final list
+ \eqref{eq:finalpent}.\\[2pt]
+\alg{patterns}, \alg{frames}
+ & Generate the templates and ordered bases of Algorithm~2.\\[2pt]
+\alg{compare}, \alg{centers}, \alg{reconstruction}
+ & Test \eqref{eq:cornercompare} and \eqref{eq:metric}, and verify
+ Table~\ref{tab:centers}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In particular the upper limit $23$ occurs only in the second
+verification. The first uses five angle coordinates independently
+of the number of tiles. Neither calculation rounds lengths or angles.
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{References}
+
+\bibitem{deBruijn}
+N.~G. de Bruijn,
+Filling boxes with bricks,
+\emph{Amer. Math. Monthly} \textbf{76} (1969), 37--40.
+\doi{10.2307/2316785}.
+
+\bibitem{MR}
+G.~L. Maldonado and E.~Rold\'an-Pensado,
+Dissecting the square into seven or nine congruent parts,
+\emph{Discrete Math.} \textbf{345} (2022), no.~5, 112800.
+\doi{10.1016/j.disc.2022.112800}.
+
+\bibitem{Maltby}
+S.~J. Maltby,
+Trisecting a rectangle,
+\emph{J. Combin. Theory Ser. A} \textbf{66} (1994), 40--52.
+\doi{10.1016/0097-3165(94)90049-3}.
+
+\bibitem{Monsky}
+P.~Monsky,
+On dividing a square into triangles,
+\emph{Amer. Math. Monthly} \textbf{77} (1970), 161--164.
+\doi{10.1080/00029890.1970.11992441}.
+
+\bibitem{RRW}
+H.~Rao, L.~Ren and Y.~Wang,
+Dissecting a square into congruent polygons,
+\emph{Discrete Math. Theor. Comput. Sci.} \textbf{22} (2020),
+no.~1, article 21.
+\doi{10.23638/DMTCS-22-1-21}.
+
+\bibitem{Rao}
+M.~Rao,
+Exhaustive search of convex pentagons which tile the plane,
+preprint, 2017. \arxiv{1708.00274}.
+
+\bibitem{Thurston}
+W.~P. Thurston,
+Conway's tiling groups,
+\emph{Amer. Math. Monthly} \textbf{97} (1990), 757--773.
+\doi{10.1080/00029890.1990.11995660}.
+
+\bibitem{YZD}
+L.~Yuan, Y.~Zhang and R.~Ding,
+Trisecting a parallelogram,
+\emph{Appl. Math. J. Chinese Univ. Ser. B} \textbf{17} (2002), 307--312.
+\doi{10.1007/s11766-002-0009-7}.
+
+\bibitem{YZZ}
+L.~Yuan, C.~T. Zamfirescu and T.~I. Zamfirescu,
+Dissecting the square into five congruent parts,
+\emph{Discrete Math.} \textbf{339} (2016), 288--298.
+\doi{10.1016/j.disc.2015.08.009}.
+
+\end{thebibliography}
+\end{document}
